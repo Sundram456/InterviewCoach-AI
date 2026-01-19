@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
+import os
 
 from app.settings import settings
 from app.routers import router
@@ -9,12 +10,11 @@ from app.routers import router
 def create_app() -> FastAPI:
     app = FastAPI(title="InterviewCoach AI API", version="0.1.0")
 
-    origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+    # Read ALLOWED_ORIGINS from env (comma-separated)
+    allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
+    origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
 
-    # Dev UX: allow any origin (any localhost port, any tool) without credentials.
-    # Prod UX: require explicit allow-list.
-    # Always use explicit allowed origins with credentials support for Auth.
-    # This is safer and required for cookies/auth headers in many contexts.
+    # Fallback for local dev
     if not origins:
         origins = ["http://localhost:3000"]
 
